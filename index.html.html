@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AERXGRAFIA LDEA | Diseño Gráfico Digital & Cultura Urbana</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Oswald (Display) & Inter (Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        aerxBlue: '#002D72',
+                        aerxElectric: '#0038A8',
+                        aerxRed: '#D52B1E',
+                        aerxBrightRed: '#E10600',
+                        aerxDark: '#0B1120',
+                        aerxSlate: '#1E293B',
+                    },
+                    fontFamily: {
+                        display: ['Oswald', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        .bg-grid-pattern {
+            background-image: linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+        .text-stroke-white {
+            -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.22);
+            color: transparent;
+        }
+        .card-hover {
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 30px -10px rgba(0, 45, 114, 0.22);
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #002D72; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #D52B1E; }
+        @keyframes slideInRight {
+            from { transform: translateX(120%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-aerxRed selection:text-white">
+
+    <!-- ==================== HEADER FIJO ==================== -->
+    <header class="fixed top-0 left-0 right-0 z-40 bg-aerxBlue/95 backdrop-blur-md border-b border-white/10 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo -->
+                <a href="#inicio" class="flex items-center gap-3 group shrink-0">
+                    <div class="w-10 h-10 bg-aerxRed rounded-lg flex items-center justify-center transform -skew-x-6 shadow-md group-hover:scale-105 transition">
+                        <span class="font-display font-bold text-white text-xl skew-x-6 tracking-tighter">AL</span>
+                    </div>
+                    <div class="flex flex-col leading-none">
+                        <span class="font-display font-bold text-white text-xl sm:text-2xl tracking-wider">AERXGRAFIA</span>
+                        <span class="font-display font-semibold text-aerxRed text-xs sm:text-sm tracking-[0.25em] -mt-0.5">LDEA • STUDIO</span>
+                    </div>
+                </a>
+
+                <!-- Navegación Desktop -->
+                <nav class="hidden md:flex items-center gap-7">
+                    <a href="#inicio" class="text-sm font-semibold text-white/90 hover:text-aerxRed transition uppercase tracking-wider">Inicio</a>
+                    <a href="#disenos" class="text-sm font-semibold text-white/90 hover:text-aerxRed transition uppercase tracking-wider">Diseños</a>
+                    <a href="#servicios" class="text-sm font-semibold text-white/90 hover:text-aerxRed transition uppercase tracking-wider">Servicios</a>
+                    <a href="#contacto" class="text-sm font-semibold text-white/90 hover:text-aerxRed transition uppercase tracking-wider">Contacto</a>
+                </nav>
+
+                <!-- Controles -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Indicador USD / UYU -->
+                    <div class="hidden xl:inline-flex items-center gap-1.5 bg-white/10 text-white text-xs font-bold uppercase tracking-wider px-3 py-2 rounded-lg border border-white/20">
+                        <i class="fa-solid fa-dollar-sign text-aerxRed"></i>
+                        <span>USD / UYU</span>
+                    </div>
+
+                    <!-- Botón Modo Editor (OCULTO PARA CLIENTES) -->
+                    <button id="adminToggleBtn" onclick="toggleAdminMode()" title="Activar/Desactivar Modo Editor"
+                        class="hidden items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold uppercase tracking-wider px-3 py-2 rounded-lg border border-white/20 transition">
+                        <i class="fa-solid fa-pen-to-square text-aerxRed"></i>
+                        <span class="hidden lg:inline">Modo Editor</span>
+                    </button>
+
+                    <!-- Botón Publicar (OCULTO PARA CLIENTES) -->
+                    <button id="publishHeaderBtn" onclick="openUploadModal()" title="Publicar Nuevo Diseño"
+                        class="hidden items-center gap-1.5 bg-white text-aerxBlue hover:bg-slate-100 text-xs font-bold uppercase tracking-wider px-3 py-2 rounded-lg transition shadow-sm">
+                        <i class="fa-solid fa-cloud-arrow-up text-aerxRed"></i>
+                        <span class="hidden lg:inline">Publicar</span>
+                    </button>
+
+                    <!-- Botón Carrito -->
+                    <button onclick="toggleCartDrawer(true)" aria-label="Abrir carrito"
+                        class="relative bg-aerxRed hover:bg-aerxBrightRed text-white p-2.5 rounded-lg transition shadow-md flex items-center justify-center">
+                        <i class="fa-solid fa-cart-shopping text-base"></i>
+                        <span id="cartBadge" class="absolute -top-2 -right-2 bg-white text-aerxBlue text-[11px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center shadow border border-aerxBlue/20">0</span>
+                    </button>
+
+                    <!-- Menú Móvil Toggle -->
+                    <button onclick="toggleMobileMenu()" aria-label="Abrir menú" class="md:hidden text-white p-2 hover:text-aerxRed transition">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menú Móvil Desplegable -->
+        <div id="mobileMenu" class="hidden md:hidden bg-aerxDark border-t border-white/10 px-4 py-4 space-y-3">
+            <a href="#inicio" onclick="toggleMobileMenu()" class="block text-white font-semibold uppercase tracking-wider py-2 hover:text-aerxRed">Inicio</a>
+            <a href="#disenos" onclick="toggleMobileMenu()" class="block text-white font-semibold uppercase tracking-wider py-2 hover:text-aerxRed">Diseños</a>
+            <a href="#servicios" onclick="toggleMobileMenu()" class="block text-white font-semibold uppercase tracking-wider py-2 hover:text-aerxRed">Servicios</a>
+            <a href="#contacto" onclick="toggleMobileMenu()" class="block text-white font-semibold uppercase tracking-wider py-2 hover:text-aerxRed">Contacto</a>
+            <button id="mobileAdminBtn" onclick="toggleMobileMenu(); toggleAdminMode();" class="hidden w-full items-center justify-center gap-2 bg-white/10 text-white font-bold uppercase text-xs py-3 rounded-lg border border-white/20">
+                <i class="fa-solid fa-pen-to-square text-aerxRed"></i> Activar / Desactivar Modo Editor
+            </button>
+            <button id="mobilePublishBtn" onclick="toggleMobileMenu(); openUploadModal();" class="hidden w-full items-center justify-center gap-2 bg-white text-aerxBlue font-bold uppercase text-xs py-3 rounded-lg">
+                <i class="fa-solid fa-cloud-arrow-up text-aerxRed"></i> Publicar Nuevo Diseño
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section id="inicio" class="relative pt-28 pb-20 lg:pt-36 lg:pb-28 bg-aerxBlue overflow-hidden text-white">
+        <div class="absolute inset-0 bg-grid-pattern opacity-60"></div>
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-aerxRed/30 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 w-full h-24 bg-gradient-to-t from-slate-50 to-transparent pointer-events-none"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 font-display font-bold text-[18vw] leading-none text-stroke-white whitespace-nowrap select-none pointer-events-none opacity-40">
+            AERXGRAFIA
+        </div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl space-y-6 text-center lg:text-left mx-auto lg:mx-0">
+                <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-widest">
+                    <span class="w-2 h-2 rounded-full bg-aerxRed animate-pulse"></span>
+                    Envíos digitales • Uruguay, Chile, Argentina & Global
+                </div>
+
+                <h1 class="font-display font-bold text-5xl sm:text-6xl lg:text-7xl tracking-tight leading-[0.95] uppercase">
+                    AERXGRAFIA <span class="text-aerxRed">LDEA</span>
+                </h1>
+
+                <p class="text-lg sm:text-xl text-blue-100 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                    Diseño gráfico digital con identidad urbana y cultura de cancha. Pósters 4:5, trapos, banderas y tipografías listas para imprimir o publicar. Paga en <strong class="text-white">Dólares (USD)</strong> o <strong class="text-white">Pesos Uruguayos (UYU)</strong>.
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                    <a href="#disenos" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-aerxRed hover:bg-aerxBrightRed text-white font-display font-bold text-lg uppercase tracking-wider px-8 py-4 rounded-xl shadow-lg shadow-aerxRed/30 transition transform hover:-translate-y-0.5">
+                        <i class="fa-solid fa-layer-group"></i> Ver Diseños
+                    </a>
+                    <a href="#contacto" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white text-aerxBlue hover:bg-slate-100 font-display font-bold text-lg uppercase tracking-wider px-8 py-4 rounded-xl shadow-lg transition transform hover:-translate-y-0.5">
+                        <i class="fa-solid fa-pen-nib text-aerxRed"></i> Encargar Diseño
+                    </a>
+                </div>
+
+                <div class="pt-4 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs font-semibold text-blue-200 uppercase tracking-wider">
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-bolt text-aerxRed"></i> Entrega Digital</span>
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-dollar-sign text-white"></i> Pago en USD / UYU</span>
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-building-columns text-white"></i> Prex UY: 21601802</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== BANNER PREX URUGUAY ==================== -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-10">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-4 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3 text-center md:text-left">
+                <div class="w-11 h-11 rounded-full bg-aerxBlue/10 text-aerxBlue flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-money-bill-transfer text-xl"></i>
+                </div>
+                <div>
+                    <h2 class="font-display font-bold text-aerxBlue uppercase text-base sm:text-lg leading-tight">Pagos en Dólares (USD) o Pesos Uruguayos (UYU)</h2>
+                    <p class="text-xs sm:text-sm text-slate-600">Seas de <strong class="text-aerxBlue">Uruguay, Chile, Argentina</strong> o cualquier país, elige tu moneda en el checkout y transfiere a <strong class="text-aerxRed">Prex Uruguay</strong>.</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2 shrink-0">
+                <div class="bg-aerxBlue text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-credit-card text-aerxRed"></i>
+                    <span>Prex UY: <strong class="tracking-wider font-mono">21601802</strong></span>
+                </div>
+                <button onclick="copyText('21601802', '¡Cuenta Prex 21601802 copiada!')" class="bg-slate-100 hover:bg-aerxRed hover:text-white text-aerxBlue px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 transition flex items-center gap-1.5">
+                    <i class="fa-regular fa-copy"></i> Copiar
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== CATÁLOGO DE DISEÑOS ==================== -->
+    <section id="disenos" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-6">
+            <div>
+                <span class="text-aerxRed font-bold text-xs uppercase tracking-[0.2em]">Catálogo Digital • USD / UYU</span>
+                <h2 class="font-display font-bold text-4xl sm:text-5xl text-aerxBlue uppercase tracking-tight mt-1">Nuestros Diseños</h2>
+                <div class="h-1.5 w-20 bg-aerxRed mt-3 rounded-full"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="toggleAdminMode()" id="adminBannerBtn" class="hidden items-center justify-center gap-2 bg-slate-200 hover:bg-slate-300 text-aerxBlue font-bold text-xs sm:text-sm uppercase tracking-wider px-4 py-3 rounded-xl transition">
+                    <i class="fa-solid fa-pen-to-square text-aerxRed"></i> Editar Precios / Diseños
+                </button>
+                <button id="publishBannerBtn" onclick="openUploadModal()" class="hidden items-center justify-center gap-2 bg-aerxBlue hover:bg-aerxElectric text-white font-bold text-xs sm:text-sm uppercase tracking-wider px-5 py-3 rounded-xl shadow-md transition">
+                    <i class="fa-solid fa-plus"></i> Publicar Diseño
+                </button>
+            </div>
+        </div>
+
+        <!-- Barra informativa Modo Editor -->
+        <div id="adminModeBanner" class="hidden mb-8 bg-aerxDark text-white rounded-2xl p-4 border-l-4 border-aerxRed flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg">
+            <div class="flex items-center gap-3 text-xs sm:text-sm">
+                <span class="w-8 h-8 rounded-lg bg-aerxRed flex items-center justify-center shrink-0"><i class="fa-solid fa-sliders"></i></span>
+                <div>
+                    <p class="font-bold uppercase tracking-wider text-aerxRed">Modo Editor Activo</p>
+                    <p class="text-slate-300 text-xs">Haz clic en <strong>Editar</strong> en cualquier tarjeta para poner tu precio personalizado en USD (decimales permitidos), cambiar título, categoría, descripción o imagen. Todo se guarda en <code>localStorage</code>.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="resetCatalogToDefault()" class="text-[11px] font-bold uppercase px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition">Restaurar iniciales</button>
+                <button onclick="toggleAdminMode()" class="text-[11px] font-bold uppercase px-3 py-2 rounded-lg bg-aerxRed hover:bg-aerxBrightRed transition">Listo</button>
+            </div>
+        </div>
+
+        <!-- Filtros por categoría -->
+        <div class="flex flex-wrap gap-2 sm:gap-3 mb-10">
+            <button onclick="filterProducts('Todos')" class="filter-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider transition bg-aerxRed text-white shadow-md">Todos</button>
+            <button onclick="filterProducts('Pósters 4:5')" class="filter-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider transition bg-white text-slate-700 border border-slate-200 hover:border-aerxBlue hover:text-aerxBlue">Pósters 4:5</button>
+            <button onclick="filterProducts('Trapos & Banderas')" class="filter-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider transition bg-white text-slate-700 border border-slate-200 hover:border-aerxBlue hover:text-aerxBlue">Trapos & Banderas</button>
+            <button onclick="filterProducts('Tipografías')" class="filter-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider transition bg-white text-slate-700 border border-slate-200 hover:border-aerxBlue hover:text-aerxBlue">Tipografías</button>
+            <button onclick="filterProducts('Packs Digitales')" class="filter-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider transition bg-white text-slate-700 border border-slate-200 hover:border-aerxBlue hover:text-aerxBlue">Packs Digitales</button>
+        </div>
+
+        <!-- Grid de Productos -->
+        <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+    </section>
+
+    <!-- ==================== SERVICIOS ==================== -->
+    <section id="servicios" class="py-16 sm:py-24 bg-aerxDark text-white relative overflow-hidden">
+        <div class="absolute inset-0 bg-grid-pattern opacity-30 pointer-events-none"></div>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="text-aerxRed font-bold text-xs uppercase tracking-[0.2em]">Trabajo a Medida</span>
+                <h2 class="font-display font-bold text-4xl sm:text-5xl uppercase tracking-tight mt-1">Servicios de Diseño</h2>
+                <p class="text-slate-400 mt-3 text-sm sm:text-base">Potenciamos la identidad visual de tu club, banda, marca urbana o proyecto digital con acabados profesionales.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white/5 border border-white/10 rounded-2xl p-6 hover:border-aerxRed transition group">
+                    <div class="w-12 h-12 rounded-xl bg-aerxElectric/30 text-white flex items-center justify-center mb-4 group-hover:bg-aerxRed transition">
+                        <i class="fa-solid fa-image text-xl"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-xl uppercase mb-2">Pósters & Flyers</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Diseños en formato 4:5 y 9:16 para redes sociales, partidos, eventos y lanzamientos musicales.</p>
+                </div>
+
+                <div class="bg-white/5 border border-white/10 rounded-2xl p-6 hover:border-aerxRed transition group">
+                    <div class="w-12 h-12 rounded-xl bg-aerxElectric/30 text-white flex items-center justify-center mb-4 group-hover:bg-aerxRed transition">
+                        <i class="fa-solid fa-flag text-xl"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-xl uppercase mb-2">Trapos & Banderas</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Artes vectoriales a gran escala listos para sublimación, serigrafía o impresión en tela de cancha.</p>
+                </div>
+
+                <div class="bg-white/5 border border-white/10 rounded-2xl p-6 hover:border-aerxRed transition group">
+                    <div class="w-12 h-12 rounded-xl bg-aerxElectric/30 text-white flex items-center justify-center mb-4 group-hover:bg-aerxRed transition">
+                        <i class="fa-solid fa-shield text-xl"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-xl uppercase mb-2">Escudos & Logos</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Identidad visual completa para equipos deportivos, marcas de streetwear y creadores de contenido.</p>
+                </div>
+
+                <div class="bg-white/5 border border-white/10 rounded-2xl p-6 hover:border-aerxRed transition group">
+                    <div class="w-12 h-12 rounded-xl bg-aerxElectric/30 text-white flex items-center justify-center mb-4 group-hover:bg-aerxRed transition">
+                        <i class="fa-solid fa-font text-xl"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-xl uppercase mb-2">Tipografías Custom</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Lettering urbano, números de camiseta personalizados y estilos con textura cromada o desgastada.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== CONTACTO ==================== -->
+    <section id="contacto" class="py-16 sm:py-24 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden grid md:grid-cols-12">
+            <div class="md:col-span-5 bg-aerxBlue text-white p-8 flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute -bottom-16 -right-16 w-48 h-48 bg-aerxRed rounded-full opacity-90 pointer-events-none"></div>
+                <div class="relative z-10">
+                    <span class="text-xs font-bold uppercase tracking-widest text-blue-200">Hablemos de tu idea</span>
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl uppercase mt-2 leading-tight">Encarga un diseño personalizado</h2>
+                    <p class="text-blue-100 text-sm mt-4 leading-relaxed">Escríbenos directamente por TikTok o envía tu solicitud. Aceptamos pagos en <strong>USD</strong> y <strong>UYU</strong> vía Prex Uruguay.</p>
+                </div>
+                <div class="relative z-10 space-y-3 mt-8 text-sm">
+                    <a href="https://www.tiktok.com/@aerxgrafialdea1989" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 hover:text-aerxRed transition group">
+                        <i class="fa-brands fa-tiktok text-aerxRed w-5 text-base"></i>
+                        <span class="font-bold">@aerxgrafialdea1989</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-70 group-hover:opacity-100"></i>
+                    </a>
+                    <button type="button" onclick="copyText('@aerxgrafialdea1989', '¡Usuario de TikTok copiado!')" class="flex items-center gap-2 text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg transition">
+                        <i class="fa-regular fa-copy text-aerxRed"></i> Copiar TikTok @aerxgrafialdea1989
+                    </button>
+                    <div class="flex items-center gap-3 pt-1 text-xs text-blue-100"><i class="fa-solid fa-earth-americas text-aerxRed w-5"></i> Uruguay • Chile • Argentina • Global</div>
+                </div>
+            </div>
+            <div class="md:col-span-7 p-8">
+                <form onsubmit="handleContactSubmit(event)" class="space-y-4">
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nombre</label>
+                            <input type="text" required placeholder="Tu nombre o apodo" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-aerxBlue focus:ring-2 focus:ring-aerxBlue/20 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">País</label>
+                            <select class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-aerxBlue focus:ring-2 focus:ring-aerxBlue/20 outline-none text-sm">
+                                <option>Uruguay</option>
+                                <option>Chile</option>
+                                <option>Argentina</option>
+                                <option>Otro País (USD)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Correo electrónico</label>
+                        <input type="email" required placeholder="tu@email.com" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-aerxBlue focus:ring-2 focus:ring-aerxBlue/20 outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Detalles del proyecto</label>
+                        <textarea rows="3" required placeholder="Cuéntanos qué diseño necesitas, colores, medidas o referencia..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-aerxBlue focus:ring-2 focus:ring-aerxBlue/20 outline-none text-sm"></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-aerxRed hover:bg-aerxBrightRed text-white font-display font-bold uppercase tracking-wider py-3.5 rounded-xl shadow-lg transition">
+                        Enviar Solicitud <i class="fa-solid fa-paper-plane ml-2"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-aerxBlue text-white pt-14 pb-8 border-t-4 border-aerxRed">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-white/10">
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-9 h-9 bg-aerxRed rounded-lg flex items-center justify-center transform -skew-x-6">
+                            <span class="font-display font-bold text-white text-lg skew-x-6">AL</span>
+                        </div>
+                        <span class="font-display font-bold text-2xl tracking-wider">AERXGRAFIA LDEA</span>
+                    </div>
+                    <p class="text-blue-200 text-sm leading-relaxed">
+                        Estudio de diseño gráfico digital especializado en pósters, trapos, banderas, tipografías y packs visuales. Envíos digitales instantáneos a todo el mundo.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-display font-bold uppercase tracking-wider text-base mb-4">Enlaces Rápidos</h4>
+                    <ul class="space-y-2 text-sm text-blue-200">
+                        <li><a href="#inicio" class="hover:text-white transition">Inicio</a></li>
+                        <li><a href="#disenos" class="hover:text-white transition">Catálogo de Diseños</a></li>
+                        <li><a href="#servicios" class="hover:text-white transition">Servicios a Medida</a></li>
+                        <li><a href="#contacto" class="hover:text-white transition">Contacto</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-display font-bold uppercase tracking-wider text-base mb-4">Pagos Aceptados</h4>
+                    <p class="text-xs text-blue-200 mb-3">Elige pagar en <strong>Dólares (USD)</strong> o <strong>Pesos Uruguayos (UYU)</strong>:</p>
+                    <div class="flex flex-wrap gap-2 text-[11px] font-bold mb-4">
+                        <span class="bg-aerxRed text-white px-2.5 py-1 rounded">Prex Uruguay: 21601802</span>
+                        <span class="bg-white/10 px-2.5 py-1 rounded">USD / UYU</span>
+                        <span class="bg-white/10 px-2.5 py-1 rounded">UY / CL / AR / Global</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <a href="https://www.tiktok.com/@aerxgrafialdea1989" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-xs font-bold text-white hover:text-aerxRed transition">
+                            <i class="fa-brands fa-tiktok text-aerxRed"></i> @aerxgrafialdea1989
+                        </a>
+                        <button type="button" onclick="copyText('@aerxgrafialdea1989', '¡TikTok copiado!')" class="text-[11px] bg-white/10 hover:bg-white/20 px-2 py-1 rounded transition" title="Copiar TikTok">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-blue-200 gap-4">
+                <p>© 2026 <strong>AERXGRAFIA LDEA</strong>. Todos los derechos reservados.</p>
+                <p>TikTok oficial: <strong>@aerxgrafialdea1989</strong></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL: DETALLE DE DISEÑO ==================== -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl grid md:grid-cols-2 relative">
+            <button onclick="closeDetailModal()" class="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-slate-900/70 hover:bg-aerxRed text-white flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div id="detailVisual" class="bg-aerxDark flex items-center justify-center min-h-[260px] p-6"></div>
+            <div class="p-6 sm:p-8 flex flex-col justify-between">
+                <div>
+                    <span id="detailCategory" class="text-xs font-bold uppercase tracking-wider text-aerxRed bg-aerxRed/10 px-2.5 py-1 rounded"></span>
+                    <h3 id="detailTitle" class="font-display font-bold text-3xl text-aerxBlue uppercase mt-3 leading-tight"></h3>
+                    <p id="detailDesc" class="text-slate-600 text-sm mt-3 leading-relaxed"></p>
+                    <div class="mt-5 pt-4 border-t border-slate-100 space-y-1 text-xs text-slate-500">
+                        <p><i class="fa-solid fa-check text-aerxRed mr-2"></i> Archivo digital en alta resolución (PNG/PDF/PSD)</p>
+                        <p><i class="fa-solid fa-check text-aerxRed mr-2"></i> Entrega inmediata tras confirmar comprobante</p>
+                    </div>
+                </div>
+                <div class="mt-6">
+                    <div class="flex items-baseline gap-2 mb-1">
+                        <span id="detailPrice" class="font-display font-bold text-3xl text-aerxBlue"></span>
+                        <span class="text-xs font-bold text-aerxRed uppercase">USD</span>
+                    </div>
+                    <p id="detailPriceUyu" class="text-xs font-semibold text-slate-500 mb-4"></p>
+                    <button id="detailAddBtn" class="w-full bg-aerxRed hover:bg-aerxBrightRed text-white font-display font-bold uppercase tracking-wider py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-cart-plus"></i> Agregar al Carrito
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: EDITAR DISEÑO (ADMIN) ==================== -->
+    <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl my-8 relative">
+            <div class="bg-aerxDark text-white px-6 py-4 flex items-center justify-between border-b-2 border-aerxRed">
+                <h3 class="font-display font-bold text-xl uppercase tracking-wider"><i class="fa-solid fa-pen-to-square text-aerxRed mr-2"></i> Editar Diseño</h3>
+                <button onclick="closeEditModal()" class="text-white/70 hover:text-white transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form onsubmit="handleEditSubmit(event)" class="p-6 space-y-4">
+                <input id="editId" type="hidden">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Título del diseño</label>
+                    <input id="editTitle" type="text" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-aerxBlue outline-none text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Categoría</label>
+                        <select id="editCategory" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-aerxBlue outline-none text-sm">
+                            <option>Pósters 4:5</option>
+                            <option>Trapos & Banderas</option>
+                            <option>Tipografías</option>
+                            <option>Packs Digitales</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Precio en USD ($)</label>
+                        <input id="editPrice" type="number" step="0.01" min="0.50" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-aerxBlue outline-none text-sm font-bold text-aerxBlue">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Descripción</label>
+                    <textarea id="editDesc" rows="2" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-aerxBlue outline-none text-sm"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">URL de imagen (opcional)</label>
+                    <input id="editUrl" type="url" placeholder="https://ejemplo.com/imagen.jpg" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-aerxBlue outline-none text-xs">
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="deleteProductFromModal()" class="px-4 py-3 rounded-xl bg-red-50 hover:bg-red-100 text-aerxRed font-bold text-xs uppercase transition">
+                        <i class="fa-solid fa-trash-can mr-1"></i> Eliminar
+                    </button>
+                    <button type="submit" class="flex-1 bg-aerxBlue hover:bg-aerxElectric text-white font-display font-bold uppercase tracking-wider py-3 rounded-xl shadow-md transition">
+                        Guardar Cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: PUBLICAR NUEVO DISEÑO ==================== -->
+    <div id="uploadModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl my-8 relative">
+            <div class="bg-aerxBlue text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="font-display font-bold text-xl uppercase tracking-wider"><i class="fa-solid fa-cloud-arrow-up text-aerxRed mr-2"></i> Publicar Diseño</h3>
+                <button onclick="closeUploadModal()" class="text-white/70 hover:text-white transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form onsubmit="handleUploadSubmit(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Título del diseño</label>
+                    <input id="upTitle" type="text" required placeholder="Ej: Póster Noche de Clásico" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-aerxBlue outline-none text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Categoría</label>
+                        <select id="upCategory" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-aerxBlue outline-none text-sm">
+                            <option>Pósters 4:5</option>
+                            <option>Trapos & Banderas</option>
+                            <option>Tipografías</option>
+                            <option>Packs Digitales</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Precio en USD ($)</label>
+                        <input id="upPrice" type="number" step="0.01" min="0.50" required placeholder="8.00" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-aerxBlue outline-none text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Descripción</label>
+                    <textarea id="upDesc" rows="2" required placeholder="Incluye formato, resolución y detalles..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-aerxBlue outline-none text-sm"></textarea>
+                </div>
+                <div class="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-4 space-y-3">
+                    <label class="block text-xs font-bold uppercase text-slate-600">Imagen (Subir archivo local o pegar URL)</label>
+                    <input id="upFile" type="file" accept="image/*" onchange="previewUploadFile(event)" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-aerxBlue file:text-white hover:file:bg-aerxElectric cursor-pointer">
+                    <input id="upUrl" type="url" placeholder="https://ejemplo.com/mi-diseno.jpg" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs outline-none">
+                    <div id="upPreviewBox" class="hidden">
+                        <img id="upPreviewImg" src="" alt="Vista previa" class="w-full h-36 object-cover rounded-lg border border-slate-200">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-aerxRed hover:bg-aerxBrightRed text-white font-display font-bold uppercase tracking-wider py-3 rounded-xl shadow-md transition">
+                    Publicar Diseño en el Catálogo
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== DRAWER: CARRITO DE COMPRAS ==================== -->
+    <div id="cartOverlay" onclick="toggleCartDrawer(false)" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden"></div>
+    <aside id="cartDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+        <div class="bg-aerxBlue text-white px-6 py-5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-cart-shopping text-aerxRed text-xl"></i>
+                <h3 class="font-display font-bold text-xl uppercase tracking-wider">Tu Carrito</h3>
+            </div>
+            <button onclick="toggleCartDrawer(false)" class="text-white/70 hover:text-white transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+        </div>
+
+        <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+
+        <div class="border-t border-slate-200 p-6 bg-slate-50 space-y-4">
+            <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-slate-600 uppercase">Total</span>
+                <div class="text-right">
+                    <div id="cartTotalUsdMain" class="font-display font-bold text-2xl text-aerxBlue leading-none">US$0.00</div>
+                    <div id="cartTotalUyuSub" class="text-[11px] font-semibold text-slate-500 mt-1">≈ $U 0 en Pesos Uruguayos</div>
+                </div>
+            </div>
+            <button id="checkoutBtn" onclick="openCheckoutModal()" class="w-full bg-aerxRed hover:bg-aerxBrightRed disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-display font-bold uppercase tracking-wider py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+                Ir a Pagar (USD / UYU) <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ==================== MODAL: CHECKOUT (USD / UYU + PREX 21601802) ==================== -->
+    <div id="checkoutModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl my-8">
+            <div class="bg-aerxBlue text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="font-display font-bold text-xl uppercase tracking-wider"><i class="fa-solid fa-lock text-aerxRed mr-2"></i> Checkout • USD / UYU</h3>
+                <button onclick="closeCheckoutModal()" class="text-white/70 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="p-6 space-y-5">
+                <!-- Selector interactivo de moneda de pago -->
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <p class="text-xs font-bold uppercase text-slate-500 mb-2">¿En qué moneda deseas pagar?</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" id="payCurrUsd" onclick="setCheckoutCurrency('USD')"
+                                class="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition bg-aerxBlue text-white shadow-sm">
+                                Dólares (USD)
+                            </button>
+                            <button type="button" id="payCurrUyu" onclick="setCheckoutCurrency('UYU')"
+                                class="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition bg-white text-aerxBlue border border-slate-300 hover:border-aerxBlue">
+                                Pesos Uruguayos (UYU)
+                            </button>
+                        </div>
+                    </div>
+                    <div class="sm:text-right">
+                        <p class="text-xs font-bold uppercase text-slate-500">Total a transferir</p>
+                        <p id="chkTotalDisplay" class="font-display font-bold text-3xl text-aerxBlue leading-none mt-1"></p>
+                        <p id="chkTotalSub" class="text-[11px] font-semibold text-aerxRed mt-1"></p>
+                    </div>
+                </div>
+
+                <!-- Tarjeta destacada PREX URUGUAY -->
+                <div class="bg-gradient-to-br from-aerxBlue to-aerxDark text-white rounded-2xl p-5 border-2 border-aerxRed shadow-lg space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-widest text-blue-200">Cuenta de pago</span>
+                        <span class="bg-aerxRed text-white text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full">Prex Uruguay</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white/10 rounded-xl p-3.5 border border-white/15">
+                        <div>
+                            <p class="text-[10px] uppercase tracking-wider text-blue-200">Número de cuenta Prex (USD / UYU)</p>
+                            <p class="font-mono font-extrabold text-2xl sm:text-3xl tracking-widest text-white">21601802</p>
+                        </div>
+                        <button type="button" onclick="copyText('21601802', '¡Cuenta Prex 21601802 copiada!')"
+                            class="bg-aerxRed hover:bg-aerxBrightRed text-white text-xs font-bold uppercase px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-2 shrink-0 shadow">
+                            <i class="fa-regular fa-copy"></i> Copiar
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-blue-100 leading-relaxed">
+                        <strong>Instrucciones rápidas:</strong><br>
+                        • <strong>Uruguay:</strong> Transfiere en <strong>UYU</strong> o <strong>USD</strong> directo a Prex <strong>21601802</strong>.<br>
+                        • <strong>Chile, Argentina y Global:</strong> Envía el monto exacto en <strong>USD</strong> vía Prex a Prex o giro internacional a la cuenta <strong>21601802</strong> y adjunta tu comprobante.
+                    </p>
+                </div>
+
+                <form onsubmit="processPrexPayment(event)" class="space-y-4">
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">País</label>
+                            <select id="chkCountry" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-aerxBlue outline-none text-sm">
+                                <option>Uruguay</option>
+                                <option>Chile</option>
+                                <option>Argentina</option>
+                                <option>Otro País</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">N° de comprobante</label>
+                            <input id="chkReceipt" type="text" required placeholder="Ej: #PRX-984512" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-aerxBlue outline-none text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Tu Email o usuario de TikTok</label>
+                        <input id="chkContact" type="text" required placeholder="tu@correo.com o @tuusuario" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-aerxBlue outline-none text-sm">
+                    </div>
+                    <button type="submit" id="chkConfirmBtn" class="w-full bg-aerxRed hover:bg-aerxBrightRed text-white font-display font-bold uppercase tracking-wider py-3.5 rounded-xl shadow-lg transition">
+                        Confirmar Pedido en USD
+                    </button>
+                    <div class="text-center pt-1">
+                        <a href="https://www.tiktok.com/@aerxgrafialdea1989" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-aerxBlue hover:text-aerxRed transition">
+                            <i class="fa-brands fa-tiktok text-aerxRed"></i> Enviar comprobante también por TikTok (@aerxgrafialdea1989)
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CONTENEDOR DE TOASTS ==================== -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-3 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        const STORAGE_KEY = 'aerxgrafia_ldea_products_v3';
+        const USD_TO_UYU_RATE = 43; // Tasa configurable de referencia USD -> UYU
+
+        let currentCategory = 'Todos';
+        let isAdminMode = false;
+        let checkoutCurrency = 'USD';
+        let uploadedImageDataUrl = null;
+        let cart = [];
+
+        const DEFAULT_PRODUCTS = [
+            {
+                id: 1,
+                title: 'Póster "Pasión Inmortal"',
+                category: 'Pósters 4:5',
+                priceUsd: 5.00,
+                description: 'Diseño de póster formato 4:5 (300 DPI) listo para Instagram o impresión. Estética de cancha con contraste en azul marino, rojo intenso y blanco.',
+                theme: 'from-aerxBlue via-aerxElectric to-aerxDark',
+                accent: 'bg-aerxRed',
+                tag: '4:5',
+                badge: 'TOP VENTAS'
+            },
+            {
+                id: 2,
+                title: 'Trapo "Nunca Abandones"',
+                category: 'Trapos & Banderas',
+                priceUsd: 12.00,
+                description: 'Arte vectorial editable a gran escala ideal para sublimación o pintura en tela. Incluye guías de corte y paleta de colores lista para taller.',
+                theme: 'from-aerxRed via-red-800 to-aerxDark',
+                accent: 'bg-aerxBlue',
+                tag: 'VECTOR',
+                badge: 'POPULAR'
+            },
+            {
+                id: 3,
+                title: 'Fuente "LDEA Street"',
+                category: 'Tipografías',
+                priceUsd: 8.00,
+                description: 'Tipografía display urbana con números deportivos y caracteres latinos completos (incluye Ñ y tildes). Formato OTF y TTF.',
+                theme: 'from-slate-900 via-aerxBlue to-slate-900',
+                accent: 'bg-white',
+                tag: 'OTF/TTF',
+                badge: 'NUEVO'
+            },
+            {
+                id: 4,
+                title: 'Pack Texturas Cancha Vol.1',
+                category: 'Packs Digitales',
+                priceUsd: 10.00,
+                description: 'Más de 30 texturas de tela, papel rasgado, ruido urbano y pinceladas en rojo, azul y blanco en resolución 4K para tus diseños.',
+                theme: 'from-aerxElectric via-aerxBlue to-red-900',
+                accent: 'bg-aerxRed',
+                tag: '4K PACK',
+                badge: 'AHORRO'
+            },
+            {
+                id: 5,
+                title: 'Póster "Tarde de Copa"',
+                category: 'Pósters 4:5',
+                priceUsd: 6.00,
+                description: 'Plantilla editable en PSD para promocionar partidos, eventos deportivos o lanzamientos con estilo editorial de alto impacto.',
+                theme: 'from-aerxDark via-aerxBlue to-aerxElectric',
+                accent: 'bg-aerxRed',
+                tag: 'PSD',
+                badge: ''
+            },
+            {
+                id: 6,
+                title: 'Bandera "Sur del Mundo"',
+                category: 'Trapos & Banderas',
+                priceUsd: 15.00,
+                description: 'Diseño panorámico para bandera de 3x1.5m con tipografía audaz y detalles gráficos pensados para Uruguay, Chile y Argentina.',
+                theme: 'from-aerxBlue via-slate-900 to-aerxRed',
+                accent: 'bg-white',
+                tag: '3x1.5M',
+                badge: 'EXCLUSIVO'
+            }
+        ];
+
+        let products = (() => {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                return saved ? JSON.parse(saved) : [...DEFAULT_PRODUCTS];
+            } catch {
+                return [...DEFAULT_PRODUCTS];
+            }
+        })();
+
+        function saveProducts() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+            } catch {
+                showToast('No se pudo guardar en localStorage', 'info');
+            }
+        }
+
+        const formatUSD = (amount) => `US$${Number(amount).toFixed(2)}`;
+        const formatUYU = (usdAmount) => `$U ${Math.round(Number(usdAmount) * USD_TO_UYU_RATE).toLocaleString('es-UY')}`;
+
+        function copyText(text, successMsg = '¡Copiado!') {
+            const tempInput = document.createElement('input');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg, 'success');
+            } catch {
+                showToast(`Copia manualmente: ${text}`, 'info');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function toggleAdminMode() {
+            isAdminMode = !isAdminMode;
+            const banner = document.getElementById('adminModeBanner');
+            const headerBtn = document.getElementById('adminToggleBtn');
+            const bannerBtn = document.getElementById('adminBannerBtn');
+
+            if (isAdminMode) {
+                banner.classList.remove('hidden');
+                headerBtn.className = 'inline-flex items-center gap-1.5 bg-aerxRed text-white text-xs font-bold uppercase tracking-wider px-3 py-2 rounded-lg border border-aerxRed transition shadow-md';
+                bannerBtn.className = 'inline-flex items-center justify-center gap-2 bg-aerxRed hover:bg-aerxBrightRed text-white font-bold text-xs sm:text-sm uppercase tracking-wider px-4 py-3 rounded-xl transition shadow-md';
+                showToast('Modo Editor activado', 'info');
+            } else {
+                banner.classList.add('hidden');
+                headerBtn.className = 'inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold uppercase tracking-wider px-3 py-2 rounded-lg border border-white/20 transition';
+                bannerBtn.className = 'inline-flex items-center justify-center gap-2 bg-slate-200 hover:bg-slate-300 text-aerxBlue font-bold text-xs sm:text-sm uppercase tracking-wider px-4 py-3 rounded-xl transition';
+            }
+            renderProducts();
+        }
+
+        function resetCatalogToDefault() {
+            products = [...DEFAULT_PRODUCTS];
+            saveProducts();
+            renderProducts();
+            showToast('Catálogo restaurado a los diseños iniciales', 'info');
+        }
+
+        function getProductVisualHTML(p, sizeClass = 'aspect-[4/5]') {
+            if (p.image) {
+                return `
+                    <div class="${sizeClass} w-full overflow-hidden rounded-xl bg-slate-900 relative">
+                        <img src="${p.image}" alt="${p.title}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/400x500/002D72/FFFFFF?text=AERXGRAFIA+LDEA'">
+                        ${p.badge ? `<span class="absolute top-3 left-3 bg-aerxRed text-white text-[10px] font-bold uppercase px-2.5 py-1 rounded shadow">${p.badge}</span>` : ''}
+                    </div>`;
+            }
+            return `
+                <div class="${sizeClass} w-full rounded-xl bg-gradient-to-br ${p.theme || 'from-aerxBlue via-aerxElectric to-aerxDark'} p-5 flex flex-col justify-between relative overflow-hidden text-white select-none">
+                    <div class="absolute -right-8 -top-8 w-28 h-28 ${p.accent || 'bg-aerxRed'} opacity-80 rounded-full"></div>
+                    <div class="absolute -left-6 bottom-6 w-20 h-20 border-2 border-white/25 transform rotate-45"></div>
+                    <div class="relative z-10 flex justify-between items-start">
+                        <span class="text-[10px] font-mono bg-white/15 backdrop-blur-sm px-2 py-0.5 rounded uppercase tracking-wider">${p.tag || 'DIGITAL'}</span>
+                        ${p.badge ? `<span class="bg-aerxRed text-white text-[10px] font-bold uppercase px-2 py-0.5 rounded shadow">${p.badge}</span>` : ''}
+                    </div>
+                    <div class="relative z-10">
+                        <p class="text-[10px] uppercase tracking-[0.25em] text-white/75 mb-1">AERXGRAFIA LDEA</p>
+                        <h4 class="font-display font-bold text-2xl leading-none uppercase">${p.title.replace(/"/g, '')}</h4>
+                    </div>
+                </div>`;
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            const filtered = currentCategory === 'Todos' ? products : products.filter(p => p.category === currentCategory);
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500">No hay diseños en esta categoría todavía.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(p => `
+                <article class="bg-white rounded-2xl border ${isAdminMode ? 'border-aerxRed ring-1 ring-aerxRed/30' : 'border-slate-200'} p-3 card-hover flex flex-col justify-between">
+                    <div>
+                        <div class="cursor-pointer" onclick="openDetailModal(${p.id})">
+                            ${getProductVisualHTML(p)}
+                        </div>
+                        <div class="pt-4 px-1">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-aerxRed">${p.category}</span>
+                            <h3 class="font-display font-bold text-xl text-aerxBlue uppercase leading-tight mt-0.5 truncate" title="${p.title}">${p.title}</h3>
+                            <div class="flex items-baseline gap-2 mt-2">
+                                <span class="font-display font-bold text-2xl text-slate-900">${formatUSD(p.priceUsd)}</span>
+                                <span class="text-[11px] font-bold text-aerxBlue/70 uppercase">USD</span>
+                            </div>
+                            <p class="text-[11px] font-semibold text-slate-500">≈ ${formatUYU(p.priceUsd)} UYU</p>
+                        </div>
+                    </div>
+                    ${isAdminMode ? `
+                        <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-slate-100">
+                            <button onclick="openEditModal(${p.id})" class="bg-aerxBlue hover:bg-aerxElectric text-white text-xs font-bold uppercase py-2.5 rounded-lg transition flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-pen"></i> Editar
+                            </button>
+                            <button onclick="deleteProduct(${p.id})" class="bg-red-50 hover:bg-aerxRed hover:text-white text-aerxRed text-xs font-bold uppercase py-2.5 rounded-lg transition flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-trash-can"></i> Borrar
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-slate-100">
+                            <button onclick="openDetailModal(${p.id})" class="bg-slate-100 hover:bg-slate-200 text-aerxBlue text-xs font-bold uppercase py-2.5 rounded-lg transition">
+                                Ver Detalle
+                            </button>
+                            <button onclick="addToCart(${p.id})" class="bg-aerxRed hover:bg-aerxBrightRed text-white text-xs font-bold uppercase py-2.5 rounded-lg transition shadow-sm flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-cart-plus"></i> Agregar
+                            </button>
+                        </div>
+                    `}
+                </article>
+            `).join('');
+        }
+
+        function filterProducts(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.textContent.trim() === cat) {
+                    btn.className = 'filter-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider transition bg-aerxRed text-white shadow-md';
+                } else {
+                    btn.className = 'filter-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider transition bg-white text-slate-700 border border-slate-200 hover:border-aerxBlue hover:text-aerxBlue';
+                }
+            });
+            renderProducts();
+        }
+
+        function openDetailModal(id) {
+            const p = products.find(item => item.id === id);
+            if (!p) return;
+            document.getElementById('detailVisual').innerHTML = getProductVisualHTML(p, 'aspect-[4/5] max-w-[260px]');
+            document.getElementById('detailCategory').textContent = p.category;
+            document.getElementById('detailTitle').textContent = p.title;
+            document.getElementById('detailDesc').textContent = p.description;
+            document.getElementById('detailPrice').textContent = formatUSD(p.priceUsd);
+            document.getElementById('detailPriceUyu').textContent = `Equivalente aprox.: ${formatUYU(p.priceUsd)} Pesos Uruguayos`;
+            document.getElementById('detailAddBtn').onclick = () => {
+                addToCart(p.id);
+                closeDetailModal();
+            };
+            const modal = document.getElementById('detailModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDetailModal() {
+            const modal = document.getElementById('detailModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openEditModal(id) {
+            const p = products.find(item => item.id === id);
+            if (!p) return;
+            document.getElementById('editId').value = p.id;
+            document.getElementById('editTitle').value = p.title;
+            document.getElementById('editCategory').value = p.category;
+            document.getElementById('editPrice').value = Number(p.priceUsd).toFixed(2);
+            document.getElementById('editDesc').value = p.description;
+            document.getElementById('editUrl').value = (p.image && !p.image.startsWith('data:')) ? p.image : '';
+            const modal = document.getElementById('editModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEditModal() {
+            const modal = document.getElementById('editModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleEditSubmit(e) {
+            e.preventDefault();
+            const id = parseInt(document.getElementById('editId').value, 10);
+            const idx = products.findIndex(p => p.id === id);
+            if (idx === -1) return;
+
+            const newUrl = document.getElementById('editUrl').value.trim();
+            products[idx].title = document.getElementById('editTitle').value.trim();
+            products[idx].category = document.getElementById('editCategory').value;
+            products[idx].priceUsd = parseFloat(document.getElementById('editPrice').value);
+            products[idx].description = document.getElementById('editDesc').value.trim();
+            if (newUrl) products[idx].image = newUrl;
+
+            saveProducts();
+            renderProducts();
+            renderCart();
+            closeEditModal();
+            showToast(`Cambios guardados en "${products[idx].title}"`, 'success');
+        }
+
+        function deleteProduct(id) {
+            const p = products.find(item => item.id === id);
+            if (!p) return;
+            products = products.filter(item => item.id !== id);
+            cart = cart.filter(item => item.id !== id);
+            saveProducts();
+            renderProducts();
+            renderCart();
+            showToast(`Diseño "${p.title}" eliminado`, 'info');
+        }
+
+        function deleteProductFromModal() {
+            const id = parseInt(document.getElementById('editId').value, 10);
+            closeEditModal();
+            deleteProduct(id);
+        }
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+            const existing = cart.find(item => item.id === id);
+            if (existing) {
+                existing.qty++;
+            } else {
+                cart.push({ ...product, qty: 1 });
+            }
+            renderCart();
+            showToast(`"${product.title}" agregado al carrito`, 'success');
+        }
+
+        function updateQty(id, delta) {
+            const item = cart.find(i => i.id === id);
+            if (!item) return;
+            item.qty += delta;
+            if (item.qty <= 0) {
+                cart = cart.filter(i => i.id !== id);
+            }
+            renderCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartItemsContainer');
+            const badge = document.getElementById('cartBadge');
+            const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+            const totalUsd = cart.reduce((sum, i) => sum + (Number(i.priceUsd) * i.qty), 0);
+
+            badge.textContent = totalQty;
+            document.getElementById('cartTotalUsdMain').textContent = formatUSD(totalUsd);
+            document.getElementById('cartTotalUyuSub').textContent = `≈ ${formatUYU(totalUsd)} en Pesos Uruguayos`;
+            document.getElementById('checkoutBtn').disabled = cart.length === 0;
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-slate-400">
+                        <i class="fa-solid fa-cart-shopping text-4xl mb-3 opacity-30"></i>
+                        <p class="text-sm font-semibold">Tu carrito está vacío</p>
+                        <p class="text-xs mt-1">Explora nuestros diseños y agrega tus favoritos.</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = cart.map(item => `
+                <div class="flex gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200 items-center">
+                    <div class="w-16 h-16 rounded-lg overflow-hidden shrink-0">
+                        ${getProductVisualHTML(item, 'w-full h-full')}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h4 class="font-display font-bold text-sm text-aerxBlue uppercase truncate">${item.title}</h4>
+                        <p class="text-xs font-bold text-aerxRed">${formatUSD(item.priceUsd * item.qty)} USD</p>
+                        <div class="flex items-center gap-2 mt-2">
+                            <button onclick="updateQty(${item.id}, -1)" class="w-6 h-6 rounded bg-white border border-slate-300 text-xs font-bold hover:bg-slate-100">-</button>
+                            <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
+                            <button onclick="updateQty(${item.id}, 1)" class="w-6 h-6 rounded bg-white border border-slate-300 text-xs font-bold hover:bg-slate-100">+</button>
+                        </div>
+                    </div>
+                    <button onclick="updateQty(${item.id}, -999)" class="text-slate-400 hover:text-aerxRed p-1 transition" title="Eliminar">
+                        <i class="fa-solid fa-trash-can text-sm"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function toggleCartDrawer(open) {
+            const drawer = document.getElementById('cartDrawer');
+            const overlay = document.getElementById('cartOverlay');
+            if (open) {
+                overlay.classList.remove('hidden');
+                drawer.classList.remove('translate-x-full');
+            } else {
+                overlay.classList.add('hidden');
+                drawer.classList.add('translate-x-full');
+            }
+        }
+
+        function openUploadModal() {
+            const modal = document.getElementById('uploadModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeUploadModal() {
+            const modal = document.getElementById('uploadModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            uploadedImageDataUrl = null;
+            document.getElementById('upPreviewBox').classList.add('hidden');
+        }
+
+        function previewUploadFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                uploadedImageDataUrl = e.target.result;
+                document.getElementById('upPreviewImg').src = uploadedImageDataUrl;
+                document.getElementById('upPreviewBox').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleUploadSubmit(e) {
+            e.preventDefault();
+            const title = document.getElementById('upTitle').value.trim();
+            const category = document.getElementById('upCategory').value;
+            const priceUsd = parseFloat(document.getElementById('upPrice').value);
+            const description = document.getElementById('upDesc').value.trim();
+            const urlImg = document.getElementById('upUrl').value.trim();
+
+            const newProduct = {
+                id: Date.now(),
+                title,
+                category,
+                priceUsd,
+                description,
+                image: uploadedImageDataUrl || urlImg || null,
+                theme: 'from-aerxBlue via-aerxElectric to-aerxRed',
+                accent: 'bg-white',
+                tag: 'NUEVO',
+                badge: 'RECIÉN SUBIDO'
+            };
+
+            products.unshift(newProduct);
+            saveProducts();
+            renderProducts();
+            closeUploadModal();
+            e.target.reset();
+            showToast(`Diseño "${title}" publicado`, 'success');
+        }
+
+        // Selector de moneda en Checkout (USD / UYU)
+        function setCheckoutCurrency(curr) {
+            checkoutCurrency = curr;
+            const usdBtn = document.getElementById('payCurrUsd');
+            const uyuBtn = document.getElementById('payCurrUyu');
+
+            if (curr === 'USD') {
+                usdBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition bg-aerxBlue text-white shadow-sm';
+                uyuBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition bg-white text-aerxBlue border border-slate-300 hover:border-aerxBlue';
+            } else {
+                uyuBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition bg-aerxBlue text-white shadow-sm';
+                usdBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition bg-white text-aerxBlue border border-slate-300 hover:border-aerxBlue';
+            }
+            updateCheckoutTotal();
+        }
+
+        function updateCheckoutTotal() {
+            const totalUsd = cart.reduce((sum, i) => sum + (Number(i.priceUsd) * i.qty), 0);
+            const display = document.getElementById('chkTotalDisplay');
+            const sub = document.getElementById('chkTotalSub');
+            const confirmBtn = document.getElementById('chkConfirmBtn');
+
+            if (checkoutCurrency === 'UYU') {
+                display.textContent = formatUYU(totalUsd);
+                sub.textContent = `Equivalente a ${formatUSD(totalUsd)} USD (Tasa ref. ${USD_TO_UYU_RATE})`;
+                confirmBtn.textContent = 'Confirmar Pedido en Pesos Uruguayos (UYU)';
+            } else {
+                display.textContent = `${formatUSD(totalUsd)} USD`;
+                sub.textContent = `También puedes pagar aprox. ${formatUYU(totalUsd)} UYU`;
+                confirmBtn.textContent = 'Confirmar Pedido en Dólares (USD)';
+            }
+        }
+
+        function openCheckoutModal() {
+            toggleCartDrawer(false);
+            setCheckoutCurrency('USD');
+            const modal = document.getElementById('checkoutModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCheckoutModal() {
+            const modal = document.getElementById('checkoutModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function processPrexPayment(e) {
+            e.preventDefault();
+            const country = document.getElementById('chkCountry').value;
+            const receipt = document.getElementById('chkReceipt').value.trim();
+            const contact = document.getElementById('chkContact').value.trim();
+            const curr = checkoutCurrency;
+
+            cart = [];
+            renderCart();
+            closeCheckoutModal();
+            e.target.reset();
+            showToast(`¡Pedido recibido en ${curr} (${country})! Comprobante ${receipt}. Te contactaremos a ${contact} o por TikTok @aerxgrafialdea1989.`, 'success');
+        }
+
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            e.target.reset();
+            showToast('¡Solicitud enviada! Te responderemos muy pronto.', 'success');
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobileMenu').classList.toggle('hidden');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const bg = type === 'success' ? 'bg-aerxBlue border-aerxRed' : 'bg-slate-900 border-aerxElectric';
+            const icon = type === 'success' ? 'fa-circle-check text-aerxRed' : 'fa-circle-info text-blue-400';
+
+            const toast = document.createElement('div');
+            toast.className = `toast-enter pointer-events-auto ${bg} text-white px-4 py-3 rounded-xl shadow-2xl border-l-4 flex items-center gap-3 text-xs font-semibold`;
+            toast.innerHTML = `<i class="fa-solid ${icon} text-base shrink-0"></i><span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3800);
+        }
+
+        window.onload = () => {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('admin') === 'true') {
+                const showInlineFlex = (id) => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.classList.remove('hidden');
+                        el.classList.add('inline-flex');
+                    }
+                };
+                const showFlex = (id) => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.classList.remove('hidden');
+                        el.classList.add('flex');
+                    }
+                };
+
+                showInlineFlex('adminToggleBtn');
+                showInlineFlex('publishHeaderBtn');
+                showInlineFlex('adminBannerBtn');
+                showInlineFlex('publishBannerBtn');
+                showFlex('mobileAdminBtn');
+                showFlex('mobilePublishBtn');
+            }
+
+            renderProducts();
+            renderCart();
+        };
+    </script>
+</body>
+</html>
