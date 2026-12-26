@@ -1464,11 +1464,13 @@ async function adminLogout() {
     location.reload();
 }
 
-        // HACER FUNCIONES ACCESIBLES DESDE LOS BOTONES HTML
+// HACER FUNCIONES ACCESIBLES DESDE LOS BOTONES HTML
 window.adminLogin = adminLogin;
 window.adminLogout = adminLogout;
-        
-    </script>
+window.supabaseClient = supabaseClient;
+window.ADMIN_UID = ADMIN_UID;
+
+</script>
     
 <!-- LOGIN ADMINISTRADOR -->
 <div id="adminLoginModal" class="hidden fixed inset-0 z-[9999] bg-black/90 flex items-center justify-center p-4">
