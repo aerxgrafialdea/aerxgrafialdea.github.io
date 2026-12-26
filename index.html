@@ -1295,9 +1295,37 @@ async function checkAdminSession() {
     }
 }
 
+async function loadProductsFromSupabase() {
+    const { data, error } = await supabaseClient
+        .from('products')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+    if (error) {
+        console.error('Error cargando productos:', error);
+        showToast('Error cargando el catálogo', 'error');
+        return;
+    }
+
+    products.splice(0, products.length, ...data.map(product => ({
+        id: product.id,
+        title: product.name,
+        category: product.category,
+        priceUsd: Number(product.price_usd),
+        description: product.description,
+        image: product.image_url,
+        theme: 'from-aerxBlue via-aerxElectric to-aerxRed',
+        accent: 'bg-white',
+        tag: 'NUEVO',
+        badge: 'RECIÉN SUBIDO'
+    })));
+
+    renderProducts();
+}
+
 window.onload = async () => {
     await checkAdminSession();
-    renderProducts();
+    await loadProductsFromSupabase();
     renderCart();
 };
 // LOGIN DEL ADMINISTRADOR
