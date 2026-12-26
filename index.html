@@ -1076,34 +1076,97 @@ const supabaseClient = window.supabase.createClient(
             reader.readAsDataURL(file);
         }
 
-        function handleUploadSubmit(e) {
-            e.preventDefault();
-            const title = document.getElementById('upTitle').value.trim();
-            const category = document.getElementById('upCategory').value;
-            const priceUsd = parseFloat(document.getElementById('upPrice').value);
-            const description = document.getElementById('upDesc').value.trim();
-            const urlImg = document.getElementById('upUrl').value.trim();
+        async function handleUploadSubmit(e) {
+    e.preventDefault();
 
-            const newProduct = {
-                id: Date.now(),
-                title,
-                category,
-                priceUsd,
-                description,
-                image: uploadedImageDataUrl || urlImg || null,
-                theme: 'from-aerxBlue via-aerxElectric to-aerxRed',
-                accent: 'bg-white',
-                tag: 'NUEVO',
-                badge: 'RECIÉN SUBIDO'
-            };
+    const title = document.getElementById('upTitle').value.trim();
+    const category = document.getElementById('upCategory').value;
+    const priceUsd = parseFloat(document.getElementById('upPrice').value);
+    const description = document.getElementById('upDesc').value.trim();
+    const urlImg = document.getElementById('upUrl').value.trim();
 
-            products.unshift(newProduct);
-            saveProducts();
-            renderProducts();
-            closeUploadModal();
-            e.target.reset();
-            showToast(`Diseño "${title}" publicado`, 'success');
+    try {
+        const { data: sessionData, error: sessionError } =
+            await supabaseClient.auth.getSession();
+
+        if (sessionError || sessionData.session?.user?.id !== ADMIN_UID) {
+            showToast('Tenés que iniciar sesión como administrador.', 'error');
+            return;
         }
+
+        let imageUrl = urlImg || null;
+
+        if (uploadedImageDataUrl) {
+            const response = await fetch(uploadedImageDataUrl);
+            const imageBlob = await response.blob();
+
+            const extension = imageBlob.type.split('/')[1] || 'png';
+            const imagePath = `${crypto.randomUUID()}.${extension}`;
+
+            const { error: uploadError } = await supabaseClient
+                .storage
+                .from('product-images')
+                .upload(imagePath, imageBlob, {
+                    contentType: imageBlob.type,
+                    upsert: false
+                });
+
+            if (uploadError) throw uploadError;
+
+            const { data: publicData } = supabaseClient
+                .storage
+                .from('product-images')
+                .getPublicUrl(imagePath);
+
+            imageUrl = publicData.publicUrl;
+        }
+
+        const productData = {
+            id: crypto.randomUUID(),
+            name: title,
+            description: description,
+            category: category,
+            price_usd: priceUsd,
+            price_uyu: Math.round(priceUsd * USD_TO_UYU_RATE),
+            image_url: imageUrl
+        };
+
+        const { data, error } = await supabaseClient
+            .from('products')
+            .insert(productData)
+            .select()
+            .single();
+
+        if (error) throw error;
+
+        const newProduct = {
+            id: data.id,
+            title: data.name,
+            category: data.category,
+            priceUsd: Number(data.price_usd),
+            description: data.description,
+            image: data.image_url,
+            theme: 'from-aerxBlue via-aerxElectric to-aerxRed',
+            accent: 'bg-white',
+            tag: 'NUEVO',
+            badge: 'RECIÉN SUBIDO'
+        };
+
+        products.unshift(newProduct);
+
+        renderProducts();
+        closeUploadModal();
+        e.target.reset();
+
+        uploadedImageDataUrl = null;
+
+        showToast(`Diseño "${title}" guardado en Supabase`, 'success');
+
+    } catch (error) {
+        console.error('Error publicando diseño:', error);
+        showToast('No se pudo publicar: ' + error.message, 'error');
+    }
+}
 
         // Selector de moneda en Checkout (USD / UYU)
         function setCheckoutCurrency(curr) {
