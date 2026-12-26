@@ -956,22 +956,44 @@ const supabaseClient = window.supabase.createClient(
             showToast(`Cambios guardados en "${products[idx].title}"`, 'success');
         }
 
-        function deleteProduct(id) {
-            const p = products.find(item => item.id === id);
-            if (!p) return;
-            products = products.filter(item => item.id !== id);
-            cart = cart.filter(item => item.id !== id);
-            saveProducts();
-            renderProducts();
-            renderCart();
-            showToast(`Diseño "${p.title}" eliminado`, 'info');
+      async function deleteProduct(id) {
+    const p = products.find(item => String(item.id) === String(id));
+    if (!p) return;
+
+    try {
+        const { data: sessionData, error: sessionError } =
+            await supabaseClient.auth.getSession();
+
+        if (sessionError || sessionData.session?.user?.id !== ADMIN_UID) {
+            showToast('Tenés que iniciar sesión como administrador.', 'error');
+            return;
         }
 
-        function deleteProductFromModal() {
-            const id = parseInt(document.getElementById('editId').value, 10);
-            closeEditModal();
-            deleteProduct(id);
-        }
+        const { error } = await supabaseClient
+            .from('products')
+            .delete()
+            .eq('id', id);
+
+        if (error) throw error;
+
+        products = products.filter(item => String(item.id) !== String(id));
+        cart = cart.filter(item => String(item.id) !== String(id));
+
+        renderProducts();
+        renderCart();
+
+        showToast(`Diseño "${p.title}" eliminado`, 'success');
+
+    } catch (error) {
+        console.error('Error eliminando producto:', error);
+        showToast('No se pudo eliminar: ' + error.message, 'error');
+    }
+}
+
+      function deleteProductFromModal() {
+    const id = document.getElementById('editId').value;
+    deleteProduct(id);
+}
 
         function addToCart(id) {
             const product = products.find(p => p.id === id);
