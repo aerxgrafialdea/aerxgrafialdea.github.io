@@ -1052,26 +1052,7 @@ async function deleteProduct(id) {
     }
 }
 
-        const { error } = await supabaseClient
-            .from('products')
-            .delete()
-            .eq('id', id);
 
-        if (error) throw error;
-
-        products = products.filter(item => String(item.id) !== String(id));
-        cart = cart.filter(item => String(item.id) !== String(id));
-
-        renderProducts();
-        renderCart();
-
-        showToast(`Diseño "${p.title}" eliminado`, 'success');
-
-    } catch (error) {
-        console.error('Error eliminando producto:', error);
-        showToast('No se pudo eliminar: ' + error.message, 'error');
-    }
-}
 
       function deleteProductFromModal() {
     const id = document.getElementById('editId').value;
