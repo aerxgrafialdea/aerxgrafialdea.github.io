@@ -109,18 +109,21 @@
                     </div>
 
                     <!-- Botón Modo Editor (OCULTO PARA CLIENTES) -->
-                    <button id="adminToggleBtn" onclick="toggleAdminMode()" title="Activar/Desactivar Modo Editor"
-                        class="hidden items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold uppercase tracking-wider px-3 py-2 rounded-lg border border-white/20 transition">
-                        <i class="fa-solid fa-pen-to-square text-aerxRed"></i>
-                        <span class="hidden lg:inline">Modo Editor</span>
-                    </button>
+                  <button id="adminToggleBtn"
+    onclick="document.getElementById('adminLoginModal').classList.remove('hidden')"
+    title="Iniciar sesión de administrador"
+    class="items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold uppercase tracking-wider px-3 py-2 rounded-lg border border-white/20 transition">
+    <i class="fa-solid fa-pen-to-square text-aerxRed"></i>
+    <span class="hidden lg:inline">Administrador</span>
+</button>
 
                     <!-- Botón Publicar (OCULTO PARA CLIENTES) -->
-                    <button id="publishHeaderBtn" onclick="openUploadModal()" title="Publicar Nuevo Diseño"
-                        class="hidden items-center gap-1.5 bg-white text-aerxBlue hover:bg-slate-100 text-xs font-bold uppercase tracking-wider px-3 py-2 rounded-lg transition shadow-sm">
-                        <i class="fa-solid fa-cloud-arrow-up text-aerxRed"></i>
-                        <span class="hidden lg:inline">Publicar</span>
-                    </button>
+                 <button id="publishHeaderBtn" onclick="openUploadModal()"
+    title="Publicar Nuevo Diseño"
+    class="hidden items-center gap-1.5 bg-white text-aerxBlue hover:bg-slate-100 text-xs font-bold uppercase tracking-wider px-3 py-2 rounded-lg transition shadow-sm">
+    <i class="fa-solid fa-cloud-arrow-up text-aerxRed"></i>
+    <span class="hidden lg:inline">Publicar</span>
+</button>
 
                     <!-- Botón Carrito -->
                     <button onclick="toggleCartDrawer(true)" aria-label="Abrir carrito"
@@ -1181,35 +1184,114 @@
             }, 3800);
         }
 
-        window.onload = () => {
-            const params = new URLSearchParams(window.location.search);
-            if (params.get('admin') === 'true') {
-                const showInlineFlex = (id) => {
-                    const el = document.getElementById(id);
-                    if (el) {
-                        el.classList.remove('hidden');
-                        el.classList.add('inline-flex');
-                    }
-                };
-                const showFlex = (id) => {
-                    const el = document.getElementById(id);
-                    if (el) {
-                        el.classList.remove('hidden');
-                        el.classList.add('flex');
-                    }
-                };
+        // ==================== SESIÓN DE ADMINISTRADOR ====================
+const ADMIN_UID = '51514d63-9d2c-4709-95e9-80ce169a7635';
 
-                showInlineFlex('adminToggleBtn');
-                showInlineFlex('publishHeaderBtn');
-                showInlineFlex('adminBannerBtn');
-                showInlineFlex('publishBannerBtn');
-                showFlex('mobileAdminBtn');
-                showFlex('mobilePublishBtn');
-            }
+function showAdminButtons() {
+    const ids = [
+        'adminToggleBtn',
+        'publishHeaderBtn',
+        'adminBannerBtn',
+        'publishBannerBtn',
+        'mobileAdminBtn',
+        'mobilePublishBtn'
+    ];
 
-            renderProducts();
-            renderCart();
-        };
+    ids.forEach(id => {
+        const el = document.getElementById(id);
+
+        if (el) {
+            el.classList.remove('hidden');
+            el.classList.add(
+                id.startsWith('mobile') ? 'flex' : 'inline-flex'
+            );
+        }
+    });
+}
+
+async function checkAdminSession() {
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error) {
+        console.error('Error verificando sesión:', error);
+        return;
+    }
+
+    if (data.session?.user?.id === ADMIN_UID) {
+        showAdminButtons();
+    }
+}
+
+window.onload = async () => {
+    await checkAdminSession();
+    renderProducts();
+    renderCart();
+};
+// LOGIN DEL ADMINISTRADOR
+async function adminLogin() {
+    const email = document.getElementById('adminEmail').value;
+    const password = document.getElementById('adminPassword').value;
+    const message = document.getElementById('adminLoginMessage');
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+    });
+
+    if (error) {
+        message.textContent = 'Error: ' + error.message;
+        return;
+    }
+
+    if (data.user.id !== ADMIN_UID) {
+        await supabaseClient.auth.signOut();
+        message.textContent = 'No tenés permiso de administrador.';
+        return;
+    }
+
+    message.textContent = '¡Sesión iniciada correctamente!';
+    showAdminButtons();
+}
+
+async function adminLogout() {
+    await supabaseClient.auth.signOut();
+    location.reload();
+}
+
+        
     </script>
+    
+<!-- LOGIN ADMINISTRADOR -->
+<div id="adminLoginModal" class="hidden fixed inset-0 z-[9999] bg-black/90 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-8 w-full max-w-md">
+        <h2 class="text-2xl font-bold text-white mb-2">ADMINISTRADOR</h2>
+        <p class="text-slate-400 mb-6">Ingresá tus credenciales</p>
+
+        <input
+            id="adminEmail"
+            type="email"
+            placeholder="Correo electrónico"
+            class="w-full p-3 rounded-lg bg-slate-800 text-white mb-3"
+        >
+
+        <input
+            id="adminPassword"
+            type="password"
+            placeholder="Contraseña"
+            class="w-full p-3 rounded-lg bg-slate-800 text-white mb-4"
+        >
+
+        <p id="adminLoginMessage" class="text-sm text-red-400 mb-4"></p>
+
+        <button onclick="adminLogin()" class="w-full bg-blue-700 text-white p-3 rounded-lg font-bold">
+            INICIAR SESIÓN
+        </button>
+
+        <button onclick="document.getElementById('adminLoginModal').classList.add('hidden')" class="w-full text-slate-400 mt-4">
+            CERRAR
+        </button>
+    </div>
+</div>
+
 </body>
 </html>
