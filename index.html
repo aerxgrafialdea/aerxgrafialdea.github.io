@@ -6,6 +6,8 @@
     <title>AERXGRAFIA LDEA | Diseño Gráfico Digital & Cultura Urbana</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- Google Fonts: Oswald (Display) & Inter (Body) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -662,6 +664,14 @@
     <!-- ==================== JAVASCRIPT ==================== -->
     <script>
         const STORAGE_KEY = 'aerxgrafia_ldea_products_v3';
+        // ==================== CONEXIÓN SUPABASE ====================
+const SUPABASE_URL = 'https://guhpxxorcqgbypfjrwua.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_ZyZqhtHjTib7wOlXtVmhqg_KWGGWo_o';
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
         const USD_TO_UYU_RATE = 43; // Tasa configurable de referencia USD -> UYU
 
         let currentCategory = 'Todos';
