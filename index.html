@@ -956,18 +956,49 @@ const supabaseClient = window.supabase.createClient(
             showToast(`Cambios guardados en "${products[idx].title}"`, 'success');
         }
 
-      async function deleteProduct(id) {
+async function deleteProduct(id) {
     const p = products.find(item => String(item.id) === String(id));
-    if (!p) return;
+    if (!p) {
+        showToast('No se encontró el producto.', 'error');
+        return;
+    }
 
     try {
         const { data: sessionData, error: sessionError } =
             await supabaseClient.auth.getSession();
 
         if (sessionError || sessionData.session?.user?.id !== ADMIN_UID) {
-            showToast('Tenés que iniciar sesión como administrador.', 'error');
+            showToast('No tenés permisos de administrador.', 'error');
             return;
         }
+
+        const { data, error } = await supabaseClient
+            .from('products')
+            .delete()
+            .eq('id', id)
+            .select('id');
+
+        if (error) throw error;
+
+        if (!data || data.length === 0) {
+            showToast('Supabase no eliminó ninguna fila. Revisar permisos RLS.', 'error');
+            return;
+        }
+
+        products = products.filter(item => String(item.id) !== String(id));
+        cart = cart.filter(item => String(item.id) !== String(id));
+
+        renderProducts();
+        renderCart();
+
+        closeEditModal();
+        showToast(`Diseño "${p.title}" eliminado`, 'success');
+
+    } catch (error) {
+        console.error('Error eliminando producto:', error);
+        showToast('Error: ' + error.message, 'error');
+    }
+}
 
         const { error } = await supabaseClient
             .from('products')
