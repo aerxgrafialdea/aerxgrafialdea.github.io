@@ -844,7 +844,7 @@ const supabaseClient = window.supabase.createClient(
             grid.innerHTML = filtered.map(p => `
                 <article class="bg-white rounded-2xl border ${isAdminMode ? 'border-aerxRed ring-1 ring-aerxRed/30' : 'border-slate-200'} p-3 card-hover flex flex-col justify-between">
                     <div>
-                        <div class="cursor-pointer" onclick="openDetailModal(${p.id})">
+                        <div class="cursor-pointer" onclick="openDetailModal('${p.id}')">
                             ${getProductVisualHTML(p)}
                         </div>
                         <div class="pt-4 px-1">
@@ -859,10 +859,10 @@ const supabaseClient = window.supabase.createClient(
                     </div>
                     ${isAdminMode ? `
                         <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-slate-100">
-                            <button onclick="openEditModal(${p.id})" class="bg-aerxBlue hover:bg-aerxElectric text-white text-xs font-bold uppercase py-2.5 rounded-lg transition flex items-center justify-center gap-1">
+                            <button onclick="openEditModal('${p.id}')" class="bg-aerxBlue hover:bg-aerxElectric text-white text-xs font-bold uppercase py-2.5 rounded-lg transition flex items-center justify-center gap-1">
                                 <i class="fa-solid fa-pen"></i> Editar
                             </button>
-                            <button onclick="deleteProduct(${p.id})" class="bg-red-50 hover:bg-aerxRed hover:text-white text-aerxRed text-xs font-bold uppercase py-2.5 rounded-lg transition flex items-center justify-center gap-1">
+                            <button onclick="deleteProduct('${p.id}')" class="bg-red-50 hover:bg-aerxRed hover:text-white text-aerxRed text-xs font-bold uppercase py-2.5 rounded-lg transition flex items-center justify-center gap-1">
                                 <i class="fa-solid fa-trash-can"></i> Borrar
                             </button>
                         </div>
@@ -871,7 +871,7 @@ const supabaseClient = window.supabase.createClient(
                             <button onclick="openDetailModal(${p.id})" class="bg-slate-100 hover:bg-slate-200 text-aerxBlue text-xs font-bold uppercase py-2.5 rounded-lg transition">
                                 Ver Detalle
                             </button>
-                            <button onclick="addToCart(${p.id})" class="bg-aerxRed hover:bg-aerxBrightRed text-white text-xs font-bold uppercase py-2.5 rounded-lg transition shadow-sm flex items-center justify-center gap-1">
+                            <button onclick="addToCart('${p.id}')" class="bg-aerxRed hover:bg-aerxBrightRed text-white text-xs font-bold uppercase py-2.5 rounded-lg transition shadow-sm flex items-center justify-center gap-1">
                                 <i class="fa-solid fa-cart-plus"></i> Agregar
                             </button>
                         </div>
@@ -916,46 +916,98 @@ const supabaseClient = window.supabase.createClient(
             modal.classList.remove('flex');
         }
 
-        function openEditModal(id) {
-            const p = products.find(item => item.id === id);
-            if (!p) return;
-            document.getElementById('editId').value = p.id;
-            document.getElementById('editTitle').value = p.title;
-            document.getElementById('editCategory').value = p.category;
-            document.getElementById('editPrice').value = Number(p.priceUsd).toFixed(2);
-            document.getElementById('editDesc').value = p.description;
-            document.getElementById('editUrl').value = (p.image && !p.image.startsWith('data:')) ? p.image : '';
-            const modal = document.getElementById('editModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
+      function openEditModal(id) {
+    const p = products.find(item => String(item.id) === String(id));
+    if (!p) {
+        showToast('No se encontró el diseño.', 'error');
+        return;
+    }
 
+    document.getElementById('editId').value = p.id;
+    document.getElementById('editTitle').value = p.title;
+    document.getElementById('editCategory').value = p.category;
+    document.getElementById('editPrice').value = Number(p.priceUsd).toFixed(2);
+    document.getElementById('editDesc').value = p.description;
+    document.getElementById('editUrl').value = (p.image && !p.image.startsWith('data:')) ? p.image : '';
+
+    const modal = document.getElementById('editModal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
         function closeEditModal() {
             const modal = document.getElementById('editModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
 
-        function handleEditSubmit(e) {
-            e.preventDefault();
-            const id = parseInt(document.getElementById('editId').value, 10);
-            const idx = products.findIndex(p => p.id === id);
-            if (idx === -1) return;
+        async function handleEditSubmit(e) {
+    e.preventDefault();
 
-            const newUrl = document.getElementById('editUrl').value.trim();
-            products[idx].title = document.getElementById('editTitle').value.trim();
-            products[idx].category = document.getElementById('editCategory').value;
-            products[idx].priceUsd = parseFloat(document.getElementById('editPrice').value);
-            products[idx].description = document.getElementById('editDesc').value.trim();
-            if (newUrl) products[idx].image = newUrl;
+    const id = document.getElementById('editId').value;
+    const idx = products.findIndex(p => String(p.id) === String(id));
 
-            saveProducts();
-            renderProducts();
-            renderCart();
-            closeEditModal();
-            showToast(`Cambios guardados en "${products[idx].title}"`, 'success');
+    if (idx === -1) {
+        showToast('No se encontró el diseño.', 'error');
+        return;
+    }
+
+    const title = document.getElementById('editTitle').value.trim();
+    const category = document.getElementById('editCategory').value;
+    const priceUsd = parseFloat(document.getElementById('editPrice').value);
+    const description = document.getElementById('editDesc').value.trim();
+    const newUrl = document.getElementById('editUrl').value.trim();
+
+    try {
+        const { data: sessionData, error: sessionError } =
+            await supabaseClient.auth.getSession();
+
+        if (sessionError || sessionData.session?.user?.id !== ADMIN_UID) {
+            showToast('No tenés permisos de administrador.', 'error');
+            return;
         }
 
+        const productData = {
+            name: title,
+            category: category,
+            price_usd: priceUsd,
+            price_uyu: Math.round(priceUsd * USD_TO_UYU_RATE),
+            description: description
+        };
+
+        if (newUrl) {
+            productData.image_url = newUrl;
+        }
+
+        const { data, error } = await supabaseClient
+            .from('products')
+            .update(productData)
+            .eq('id', id)
+            .select()
+            .single();
+
+        if (error) throw error;
+
+        products[idx] = {
+            ...products[idx],
+            id: data.id,
+            title: data.name,
+            category: data.category,
+            priceUsd: Number(data.price_usd),
+            description: data.description,
+            image: data.image_url
+        };
+
+        renderProducts();
+        renderCart();
+        closeEditModal();
+
+        showToast(`Cambios guardados en "${title}"`, 'success');
+
+    } catch (error) {
+        console.error('Error editando producto:', error);
+        showToast('No se pudieron guardar los cambios: ' + error.message, 'error');
+    }
+}
 async function deleteProduct(id) {
     const p = products.find(item => String(item.id) === String(id));
     if (!p) {
